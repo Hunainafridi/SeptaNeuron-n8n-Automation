@@ -1,0 +1,11 @@
+.env*
+.n8n/
+*.pem
+*.key
+*credentials*.json
+*token*.json
+*.csv
+*.xlsx
+*.log
+.DS_Store
+Thumbs.db

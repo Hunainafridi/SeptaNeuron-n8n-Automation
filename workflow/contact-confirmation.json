@@ -1,0 +1,152 @@
+{
+  "name": "SeptaNeuron | Contact form confirmations",
+  "nodes": [
+    {
+      "id": "855b6882-2c18-408d-b888-7b3c5ad79446",
+      "name": "New Google Forms response",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "Select your spreadsheet"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "Form responses 1"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "position": [
+        220,
+        240
+      ]
+    },
+    {
+      "id": "d70f0982-c98d-4b23-ad0a-0dc4db39054d",
+      "name": "Append to Contact Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "Select your spreadsheet"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "Contact Log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Full Name": "={{ $json[\"Full Name\"] }}",
+            "Email Address": "={{ $json[\"Email Address\"] }}",
+            "Message": "={{ $json[\"Message\"] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email Address",
+              "displayName": "Email Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        570,
+        240
+      ]
+    },
+    {
+      "id": "b7e4bb8f-6522-48f9-b4e0-a561b491b719",
+      "name": "Send welcome email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "sendTo": "={{ $json[\"Email Address\"] }}",
+        "subject": "Thank You for Contacting Us | SeptaNeuron",
+        "emailType": "html",
+        "message": "=<div style=\"background:#f1f5f9;padding:24px;font:16px/1.6 Arial,sans-serif;color:#334155\">\n<div style=\"max-width:600px;margin:auto;background:white;border-radius:12px;overflow:hidden\">\n<div style=\"background:#0f172a;text-align:center;padding:24px;color:white\">\n<strong style=\"font-size:26px;color:#38bdf8\">SeptaNeuron</strong><br>Message Confirmation</div>\n<div style=\"padding:28px\">\n<h2 style=\"color:#0f172a\">Thank you for contacting us!</h2>\n<p>Dear <strong>{{ String($json[\"Full Name\"] || \"there\").replace(/&/g, \"&amp;\").replace(/</g, \"&lt;\").replace(/>/g, \"&gt;\") }}</strong>,</p>\n<p>We have successfully received your message. Thank you for taking the time to reach out.</p>\n<div style=\"padding:15px;background:#ecfdf5;border-left:4px solid #10b981;color:#047857\"><strong>✓ Message Received Successfully</strong></div>\n<p>Your inquiry has been recorded successfully. We will review your message and respond as soon as possible.</p>\n<p>Thank you for your time and patience.</p>\n<p>Best regards,<br><strong>Hunain Zahid</strong><br>Automation Intern<br>SeptaNeuron</p></div>\n<div style=\"background:#0f172a;color:#cbd5e1;text-align:center;padding:16px;font-size:12px\">This is an automated confirmation email.<br>SeptaNeuron | Workflow Automation</div>\n</div></div>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "position": [
+        920,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "New Google Forms response": {
+      "main": [
+        [
+          {
+            "node": "Append to Contact Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append to Contact Log": {
+      "main": [
+        [
+          {
+            "node": "Send welcome email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
